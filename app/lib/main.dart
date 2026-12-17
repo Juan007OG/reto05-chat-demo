@@ -16,6 +16,20 @@ const String servidor = String.fromEnvironment(
 // La misma conversación que usa la página prueba-websocket.html.
 const String conversacion = 'con-general';
 
+// ======================================================================
+// COLORES: todos juntos aquí para cambiar el aspecto en un solo sitio.
+// ======================================================================
+const Color azulOscuro = Color(0xFF0D47A1); // franja superior de la página
+const Color azul = Color(0xFF1E88E5); // botones, avatares, nombres
+const Color celestePagina = Color(0xFFDCEBF7); // fondo de la página
+const Color celesteChat = Color(0xFFEAF4FC); // fondo detrás de las burbujas
+const Color celesteMio = Color(0xFFCFE8FF); // burbujas propias
+const Color grisCabecera = Color(0xFFF0F5FA); // barras de arriba y de abajo
+const Color textoSecundario = Color(0xFF5F6B7A); // horas, subtítulos
+
+// Por debajo de este ancho (un móvil) la ventana ocupa toda la pantalla.
+const double anchoMovil = 700;
+
 void main() {
   runApp(const UditChatApp());
 }
@@ -28,9 +42,79 @@ class UditChatApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UDIT Chat',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      debugShowCheckedModeBanner: false, // quita la etiqueta "DEBUG"
+      theme: ThemeData(
+        // Material 3 genera la paleta a partir del azul: así todo combina.
+        colorSchemeSeed: azul,
+        scaffoldBackgroundColor: celestePagina,
+      ),
       home: const PantallaNombre(),
     );
+  }
+}
+
+// ======================================================================
+// MARCO COMÚN: franja azul arriba, fondo celeste y una ventana centrada.
+// Lo usan las dos pantallas para que la app tenga siempre el mismo aspecto.
+// ======================================================================
+
+class _Marco extends StatelessWidget {
+  final Widget child;
+  final double anchoMaximo;
+  final bool ocuparAlto; // true en el chat; false en la entrada (se ajusta al contenido)
+
+  const _Marco({
+    required this.child,
+    required this.anchoMaximo,
+    this.ocuparAlto = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // LayoutBuilder nos dice cuánto espacio hay, para decidir el diseño.
+    return LayoutBuilder(builder: (context, espacio) {
+      // En un móvil no tiene sentido dejar márgenes: la ventana es la pantalla.
+      if (espacio.maxWidth < anchoMovil) {
+        return ColoredBox(
+          color: Colors.white,
+          child: SafeArea(child: child),
+        );
+      }
+
+      return Stack(
+        children: [
+          // Capa de atrás: franja azul oscuro y, debajo, fondo celeste.
+          Column(
+            children: [
+              Container(height: 130, color: azulOscuro),
+              const Expanded(child: ColoredBox(color: celestePagina)),
+            ],
+          ),
+          // Capa de delante: la ventana blanca, centrada y con sombra.
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints:
+                    BoxConstraints(maxWidth: anchoMaximo, maxHeight: 900),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: ocuparAlto ? double.infinity : null,
+                  child: Material(
+                    color: Colors.white,
+                    elevation: 6,
+                    borderRadius: BorderRadius.circular(12),
+                    // Recorta el contenido a las esquinas redondeadas.
+                    clipBehavior: Clip.antiAlias,
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
   }
 }
 
@@ -65,21 +149,65 @@ class _PantallaNombreState extends State<PantallaNombre> {
 
   @override
   Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('UDIT Chat')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextField(
-              controller: _nombre,
-              decoration: const InputDecoration(labelText: 'Tu nombre'),
-              onSubmitted: (_) => _entrar(),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _entrar, child: const Text('Entrar')),
-          ],
+      body: _Marco(
+        anchoMaximo: 440,
+        child: SingleChildScrollView(
+          // El scroll evita que el teclado del móvil tape el botón.
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Center(
+                child: CircleAvatar(
+                  radius: 40,
+                  backgroundColor: azul,
+                  child: Icon(Icons.forum_rounded,
+                      size: 40, color: Colors.white),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text('UDIT Chat',
+                  textAlign: TextAlign.center,
+                  style: textos.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold, color: azulOscuro)),
+              const SizedBox(height: 8),
+              Text('Escribe tu nombre para entrar en la conversación',
+                  textAlign: TextAlign.center,
+                  style: textos.bodyMedium?.copyWith(color: textoSecundario)),
+              const SizedBox(height: 28),
+              TextField(
+                controller: _nombre,
+                autofocus: true,
+                textInputAction: TextInputAction.go,
+                decoration: InputDecoration(
+                  hintText: 'Tu nombre',
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                  filled: true,
+                  fillColor: grisCabecera,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onSubmitted: (_) => _entrar(),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _entrar,
+                style: FilledButton.styleFrom(
+                  backgroundColor: azul,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                ),
+                child: const Text('Entrar'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -102,6 +230,8 @@ class PantallaChat extends StatefulWidget {
 class _PantallaChatState extends State<PantallaChat> {
   late final WebSocketChannel _canal; // la conexión con el servidor
   final _texto = TextEditingController();
+  // Controla el scroll de la lista: lo usamos para bajar al último mensaje.
+  final _scroll = ScrollController();
 
   // Lo que se pinta en pantalla. Cada mensaje es el Map que manda el servidor
   // (id, conversacionId, emisorId, texto, enviadoEn).
@@ -154,6 +284,21 @@ class _PantallaChatState extends State<PantallaChat> {
           _error = '${datos['codigo']}: ${datos['mensaje']}';
       }
     });
+    _bajarAlFinal();
+  }
+
+  /// Como en cualquier app de chat, al llegar un mensaje se ve el último.
+  void _bajarAlFinal() {
+    // Esperamos a que Flutter pinte el mensaje nuevo; si no, la lista
+    // aún no "sabe" que es más larga y no bajaría hasta el final.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   void _enviar() {
@@ -175,52 +320,356 @@ class _PantallaChatState extends State<PantallaChat> {
   void dispose() {
     _canal.sink.close();
     _texto.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('$conversacion · ${widget.nombre}')),
-      body: Column(
-        children: [
-          if (_error != null)
-            Container(
-              width: double.infinity,
-              color: Colors.red.shade100,
-              padding: const EdgeInsets.all(8),
-              child: Text(_error!),
-            ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: _mensajes.length,
-              itemBuilder: (_, i) {
-                final m = _mensajes[i];
-                final esMio = m['emisorId'] == widget.nombre;
-                return ListTile(
-                  title: Text(m['texto'] ?? ''),
-                  subtitle: Text(m['emisorId'] ?? ''),
-                  // Nuestros mensajes en otro color, para distinguirlos.
-                  tileColor: esMio ? Colors.indigo.shade50 : null,
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _texto,
-                    decoration:
-                        const InputDecoration(hintText: 'Escribe un mensaje'),
-                    onSubmitted: (_) => _enviar(),
+      body: _Marco(
+        anchoMaximo: 1200,
+        ocuparAlto: true,
+        child: LayoutBuilder(builder: (context, espacio) {
+          // El panel lateral solo cabe en pantallas anchas (un PC).
+          final conPanel = espacio.maxWidth >= 900;
+          return Row(
+            children: [
+              if (conPanel) ...[
+                SizedBox(
+                  width: 320,
+                  child: _PanelLateral(
+                    nombre: widget.nombre,
+                    ultimo: _mensajes.isEmpty ? null : _mensajes.last,
                   ),
                 ),
-                IconButton(onPressed: _enviar, icon: const Icon(Icons.send)),
+                const VerticalDivider(width: 1),
+              ],
+              Expanded(child: _zonaChat()),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  /// La parte derecha: cabecera, mensajes y barra para escribir.
+  Widget _zonaChat() {
+    return Column(
+      children: [
+        _cabecera(),
+        if (_error != null) _AvisoError(texto: _error!),
+        Expanded(
+          child: ColoredBox(
+            color: celesteChat,
+            child: _mensajes.isEmpty
+                ? const _ChatVacio()
+                : LayoutBuilder(builder: (context, espacio) {
+                    // Una burbuja nunca ocupa más del 65 % del ancho del chat.
+                    final anchoBurbuja = espacio.maxWidth * 0.65;
+                    return ListView.builder(
+                      controller: _scroll,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 16),
+                      itemCount: _mensajes.length,
+                      itemBuilder: (_, i) {
+                        final m = _mensajes[i];
+                        // Si el anterior es de la misma persona no repetimos
+                        // su nombre: así los mensajes seguidos se agrupan.
+                        final mismoQueAnterior = i > 0 &&
+                            _mensajes[i - 1]['emisorId'] == m['emisorId'];
+                        return _Burbuja(
+                          mensaje: m,
+                          esMio: m['emisorId'] == widget.nombre,
+                          mostrarNombre: !mismoQueAnterior,
+                          anchoMaximo: anchoBurbuja,
+                        );
+                      },
+                    );
+                  }),
+          ),
+        ),
+        _barraEscribir(),
+      ],
+    );
+  }
+
+  /// Barra de arriba del chat: avatar, nombre de la conversación y botón de salir.
+  Widget _cabecera() {
+    return Container(
+      height: 64,
+      color: grisCabecera,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          const CircleAvatar(
+            backgroundColor: azul,
+            child: Icon(Icons.groups_rounded, color: Colors.white),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('General',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text('Conectado como ${widget.nombre}',
+                    style:
+                        const TextStyle(fontSize: 13, color: textoSecundario)),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Salir',
+            icon: const Icon(Icons.logout_rounded, color: textoSecundario),
+            // Volver a la pantalla del nombre. Al cerrarse esta pantalla,
+            // dispose() cierra la conexión con el servidor.
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Barra de abajo: campo de texto blanco y botón de enviar redondo.
+  Widget _barraEscribir() {
+    return Container(
+      color: grisCabecera,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _texto,
+              textInputAction: TextInputAction.send,
+              decoration: InputDecoration(
+                hintText: 'Escribe un mensaje',
+                filled: true,
+                fillColor: Colors.white,
+                isDense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onSubmitted: (_) => _enviar(),
+            ),
+          ),
+          const SizedBox(width: 10),
+          IconButton.filled(
+            onPressed: _enviar,
+            style: IconButton.styleFrom(backgroundColor: azul),
+            icon: const Icon(Icons.send_rounded, color: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================================
+// PIEZAS DE LA PANTALLA DE CHAT
+// Están separadas solo para que build() se lea mejor: no tienen estado.
+// ======================================================================
+
+/// "HH:mm" en la hora del dispositivo. El servidor manda la fecha en UTC
+/// (ISO 8601) y toLocal() la pasa a la zona horaria de quien la mira.
+String horaLocal(String? enviadoEn) {
+  final fecha = DateTime.tryParse(enviadoEn ?? '')?.toLocal();
+  if (fecha == null) return '';
+  String dosCifras(int n) => n.toString().padLeft(2, '0');
+  return '${dosCifras(fecha.hour)}:${dosCifras(fecha.minute)}';
+}
+
+/// Panel de la izquierda: quién eres y la conversación con su último mensaje.
+/// Solo hay una conversación ("General"), así que siempre está seleccionada.
+class _PanelLateral extends StatelessWidget {
+  final String nombre;
+  final Map<String, dynamic>? ultimo; // null si aún no hay mensajes
+
+  const _PanelLateral({required this.nombre, required this.ultimo});
+
+  @override
+  Widget build(BuildContext context) {
+    final vistaPrevia = ultimo == null
+        ? 'Aún no hay mensajes'
+        : '${ultimo!['emisorId']}: ${ultimo!['texto']}';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Cabecera con tu avatar (la inicial de tu nombre).
+        Container(
+          height: 64,
+          color: grisCabecera,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: azulOscuro,
+                child: Text(nombre[0].toUpperCase(),
+                    style: const TextStyle(color: Colors.white)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(nombre,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w600)),
+              ),
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Text('Conversaciones',
+              style: TextStyle(
+                  color: azul, fontWeight: FontWeight.w600, fontSize: 13)),
+        ),
+        // La conversación actual, marcada en celeste.
+        Container(
+          color: celesteChat,
+          child: ListTile(
+            leading: const CircleAvatar(
+              backgroundColor: azul,
+              child: Icon(Icons.groups_rounded, color: Colors.white),
+            ),
+            title: const Text('General',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(vistaPrevia,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: textoSecundario)),
+            trailing: Text(horaLocal(ultimo?['enviadoEn']),
+                style: const TextStyle(fontSize: 12, color: textoSecundario)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Un mensaje con forma de bocadillo: los nuestros a la derecha en celeste,
+/// los de los demás a la izquierda en blanco.
+class _Burbuja extends StatelessWidget {
+  final Map<String, dynamic> mensaje;
+  final bool esMio;
+  final bool mostrarNombre;
+  final double anchoMaximo;
+
+  const _Burbuja({
+    required this.mensaje,
+    required this.esMio,
+    required this.mostrarNombre,
+    required this.anchoMaximo,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // La esquina de arriba del lado del emisor queda en pico:
+    // es el detalle que hace que parezca un bocadillo.
+    const redondo = Radius.circular(10);
+    const pico = Radius.circular(0);
+    final forma = BorderRadius.only(
+      topLeft: esMio || !mostrarNombre ? redondo : pico,
+      topRight: esMio && mostrarNombre ? pico : redondo,
+      bottomLeft: redondo,
+      bottomRight: redondo,
+    );
+
+    return Align(
+      alignment: esMio ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: EdgeInsets.only(top: mostrarNombre ? 10 : 2),
+        constraints: BoxConstraints(maxWidth: anchoMaximo),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+        decoration: BoxDecoration(
+          color: esMio ? celesteMio : Colors.white,
+          borderRadius: forma,
+          // Sombra muy suave para que la burbuja "flote" sobre el fondo.
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1)),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // El nombre solo hace falta en los mensajes de los demás.
+            if (mostrarNombre && !esMio)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(mensaje['emisorId'] ?? '',
+                    style: const TextStyle(
+                        color: azul,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13)),
+              ),
+            // Wrap pone la hora a la derecha del texto si cabe,
+            // y debajo si el texto es largo.
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 8,
+              children: [
+                Text(mensaje['texto'] ?? '',
+                    style: const TextStyle(fontSize: 15)),
+                Text(horaLocal(mensaje['enviadoEn']),
+                    style:
+                        const TextStyle(fontSize: 11, color: textoSecundario)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lo que se ve cuando aún no hay mensajes, en vez de un hueco vacío.
+class _ChatVacio extends StatelessWidget {
+  const _ChatVacio();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: const Text('Aún no hay mensajes. ¡Escribe el primero!',
+            style: TextStyle(color: textoSecundario)),
+      ),
+    );
+  }
+}
+
+/// Franja de aviso debajo de la cabecera cuando algo falla.
+class _AvisoError extends StatelessWidget {
+  final String texto;
+
+  const _AvisoError({required this.texto});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFFFDECEA),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline_rounded, color: Color(0xFFC62828)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(texto,
+                style: const TextStyle(color: Color(0xFFC62828))),
           ),
         ],
       ),
