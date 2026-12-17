@@ -7,15 +7,16 @@ Un servidor en Java recibe los mensajes de varios clientes a la vez y los
 reparte a todos los que están en la misma conversación. Los mensajes se guardan
 en MongoDB y la app en Flutter funciona en el navegador y en Android.
 
-- **Servidor en la nube:** `wss://reto05-chat-demo-nasz.onrender.com`
+- **Servidor en la nube:** `wss://reto05-chat-demo-urbh.onrender.com`
 - **Diseño completo:** [docs/diseno-chat.md](docs/diseno-chat.md)
 
 ## Estructura
 
 ```text
-chat/   servidor en Java (Maven, paquete es.udit.chat)
-app/    cliente en Flutter
-docs/   documentación; diseno-chat.md es la referencia del diseño
+chat/     servidor en Java (Maven, paquete es.udit.chat)
+app/      cliente en Flutter
+landing/  página de entrada: acceso al chat web y descarga del APK
+docs/     documentación; diseno-chat.md es la referencia del diseño
 ```
 
 ## Tecnologías
@@ -163,13 +164,13 @@ mismo código sirve para local y para la nube.
 Probar en el navegador:
 
 ```bash
-flutter run -d web-server --web-port 5600 --dart-define=SERVIDOR=wss://reto05-chat-demo-nasz.onrender.com
+flutter run -d web-server --web-port 5600 --dart-define=SERVIDOR=wss://reto05-chat-demo-urbh.onrender.com
 ```
 
 Generar el APK para Android:
 
 ```bash
-flutter build apk --release --dart-define=SERVIDOR=wss://reto05-chat-demo-nasz.onrender.com
+flutter build apk --release --dart-define=SERVIDOR=wss://reto05-chat-demo-urbh.onrender.com
 ```
 
 El APK queda en `app/build/app/outputs/flutter-apk/app-release.apk`. Contiene
@@ -177,6 +178,27 @@ solo la dirección pública del servidor, nunca claves.
 
 La versión release necesita el permiso de Internet en
 `app/android/app/src/main/AndroidManifest.xml`. Ya está añadido.
+
+## Publicar la landing y el chat web
+
+La landing y la app web se publican juntas en un **segundo** servicio de Render,
+de tipo Static Site. El servidor Java sigue en su propio Web Service.
+
+| Ajuste en Render | Valor |
+| --- | --- |
+| Branch | `main` |
+| Root Directory | *(vacío)* |
+| Publish Directory | `publico` |
+
+Build Command, en una sola línea:
+
+```bash
+git clone --depth 1 -b 3.47.4 https://github.com/flutter/flutter.git /tmp/flutter && (cd app && /tmp/flutter/bin/flutter build web --release --base-href /chat/ --dart-define=SERVIDOR=wss://reto05-chat-demo-urbh.onrender.com) && mkdir -p publico && cp -r landing/. publico/ && cp -r app/build/web publico/chat
+```
+
+La landing queda en `/` y la app web en `/chat/`. El APK se descarga desde las
+Releases de GitHub: hay que subirlo con el nombre `app-release.apk`, porque el
+botón y el código QR apuntan a ese archivo.
 
 ## Problemas frecuentes
 

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Sin esta línea, el móvil mostraría la página en pequeño, como en un PC. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UDIT Chat</title>
+  <meta name="description" content="Chat grupal en tiempo real. Entra desde el navegador o descarga la app para Android.">
+  <!-- El icono es el de la app Flutter, que se publica en la carpeta chat/. -->
+  <link rel="icon" href="chat/favicon.png">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <header class="portada">
+    <div class="contenido portada-columnas">
+      <div>
+        <h1>UDIT Chat</h1>
+        <p class="lema">Un chat de grupo en tiempo real. Escribe tu nombre y empieza a hablar, sin registrarte.</p>
+
+        <div class="botones">
+          <!-- Ruta relativa: la app web está en la carpeta chat/ de este mismo sitio. -->
+          <a class="boton boton-principal" href="chat/">Entrar al chat</a>
+
+          <!-- "latest" apunta siempre a la última versión publicada en GitHub.
+               Si cambias este enlace, hay que generar de nuevo qr.png. -->
+          <a class="boton boton-secundario"
+             href="https://github.com/Juan007OG/reto05-chat-demo/releases/latest/download/app-release.apk">Descargar para Android</a>
+        </div>
+      </div>
+
+      <!-- Dibujo de una conversación hecho solo con HTML y CSS.
+           aria-hidden: es decoración, los lectores de pantalla la ignoran. -->
+      <div class="muestra" aria-hidden="true">
+        <div class="muestra-cabecera">General</div>
+        <div class="muestra-mensajes">
+          <p class="burbuja"><strong>Ana</strong>¿Quedamos a las seis?</p>
+          <p class="burbuja burbuja-mia">Perfecto, allí estaré</p>
+          <p class="burbuja"><strong>Carlos</strong>Yo también me apunto</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <section class="descarga">
+      <div class="qr">
+        <img src="qr.png" width="220" height="220" alt="Código QR para descargar la app de Android">
+      </div>
+      <div>
+        <h2>Instálalo en tu Android</h2>
+        <ol>
+          <li>Escanea el código con la cámara. Si ya estás en el móvil, pulsa <strong>Descargar para Android</strong>.</li>
+          <li>Abre el archivo <strong>app-release.apk</strong> cuando termine la descarga.</li>
+          <li>Si Android te lo pide, permite instalar apps de esta fuente.</li>
+          <li>Abre la app, escribe tu nombre y entra.</li>
+        </ol>
+        <p class="nota">¿Tienes un iPhone? El archivo APK solo funciona en Android, pero puedes <a href="chat/">entrar desde el navegador</a>.</p>
+      </div>
+    </section>
+
+    <section class="avisos">
+      <h2>Antes de entrar</h2>
+      <p>La primera conexión puede tardar cerca de un minuto, porque el servidor se duerme cuando nadie lo usa.</p>
+      <p>Es un chat abierto, sin contraseña. Cualquiera que entre puede leer los últimos mensajes, así que no compartas datos personales.</p>
+    </section>
+  </main>
+
+  <footer class="contenido pie">
+    Proyecto de 2.º DAM, UDIT FP.
+    <a href="https://github.com/Juan007OG/reto05-chat-demo">Ver el código en GitHub</a>
+  </footer>
+
+</body>
+</html>

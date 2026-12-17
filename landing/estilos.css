@@ -1,0 +1,191 @@
+/* Los mismos colores que app/lib/main.dart, para que la página y la app
+   se reconozcan como una sola cosa. */
+:root {
+  --azul-oscuro: #0D47A1;
+  --azul: #1E88E5;
+  --celeste-pagina: #DCEBF7;
+  --celeste-chat: #EAF4FC;
+  --celeste-mio: #CFE8FF;
+  --texto: #14263D;
+  --texto-secundario: #4A5869;
+}
+
+/* El ancho de cada caja incluye su relleno: así es más fácil hacer cuentas. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--texto);
+  background: var(--celeste-pagina);
+}
+
+/* Centra el contenido y deja margen a los lados en el móvil. */
+.contenido {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+h1, h2 {
+  line-height: 1.15;
+  margin: 0 0 16px;
+}
+
+h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); }
+h2 { font-size: 1.6rem; color: var(--azul-oscuro); }
+
+a { color: var(--azul-oscuro); }
+
+/* Quien navega con el teclado necesita ver qué elemento está seleccionado. */
+a:focus-visible {
+  outline: 3px solid #FFC107;
+  outline-offset: 3px;
+}
+
+/* ---------- Portada ---------- */
+.portada {
+  background: var(--azul-oscuro);
+  color: white;
+  padding: 72px 0 120px;
+}
+
+/* En el móvil va una cosa debajo de otra; en el PC, dos columnas (ver el final). */
+.portada-columnas {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+}
+
+.lema {
+  font-size: 1.2rem;
+  max-width: 34ch;
+  margin: 0 0 32px;
+  color: var(--celeste-mio);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap; /* si no caben en una fila, pasan a la siguiente */
+  gap: 12px;
+}
+
+.boton {
+  padding: 14px 24px;
+  /* Los dos botones llevan borde para medir lo mismo; en el blanco no se nota. */
+  border: 2px solid white;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.boton-principal { background: white; color: var(--azul-oscuro); }
+.boton-principal:hover { background: var(--celeste-mio); }
+.boton-secundario { color: white; border-color: var(--celeste-mio); }
+.boton-secundario:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- Conversación de muestra ---------- */
+.muestra {
+  background: var(--celeste-chat);
+  color: var(--texto);
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 400px;
+}
+
+.muestra-cabecera {
+  background: var(--azul);
+  color: white;
+  font-weight: 600;
+  padding: 14px 20px;
+}
+
+.muestra-mensajes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px 20px;
+}
+
+.burbuja {
+  margin: 0;
+  padding: 8px 14px;
+  background: white;
+  border-radius: 0 10px 10px 10px;
+}
+
+.burbuja strong {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--azul-oscuro);
+}
+
+.burbuja-mia {
+  align-self: flex-end;
+  background: var(--celeste-mio);
+  border-radius: 10px 0 10px 10px;
+}
+
+/* ---------- Descarga ---------- */
+.descarga {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+  justify-items: center;
+  background: white;
+  border-radius: 12px;
+  padding: 32px 24px;
+  /* Margen negativo: la tarjeta sube y se monta sobre la franja azul. */
+  margin-top: -64px;
+}
+
+/* El QR necesita fondo blanco alrededor para que la cámara lo lea. */
+.qr img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.descarga ol {
+  margin: 0 0 16px;
+  padding-left: 1.3em;
+}
+
+.descarga li { margin-bottom: 6px; }
+
+.nota {
+  margin: 0;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Avisos y pie ---------- */
+.avisos {
+  padding: 48px 0 24px;
+  max-width: 65ch; /* líneas más largas cuestan de leer */
+}
+
+.avisos p { margin: 0 0 12px; }
+
+.pie {
+  padding-top: 24px;
+  padding-bottom: 40px;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Pantallas anchas (tablet y PC) ---------- */
+@media (min-width: 760px) {
+  .portada-columnas { grid-template-columns: 1.2fr 1fr; }
+  .muestra { justify-self: end; }
+  .descarga {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    gap: 48px;
+    padding: 40px 48px;
+  }
+}
